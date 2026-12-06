@@ -1,0 +1,20 @@
+# Web Framework & ASGI Server
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Database & Validation
+sqlalchemy
+pydantic
+pydantic-settings
+python-dotenv
+
+# CNN Computer Vision & Image Processing
+torch>=2.6.0
+torchvision
+pillow
+numpy
+
+# Vector Search & AI Chatbot
+chromadb
+groq

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in - TransitFind AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tw-config.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="login" class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2.5 font-extrabold text-lg text-slate-900"><span class="w-9 h-9 rounded-xl bg-transit-600 text-white flex items-center justify-center"><i class="fa-solid fa-route"></i></span> TransitFind <span class="text-transit-600">AI</span></a>
+            <nav class="hidden md:flex items-center gap-1"><a href="index.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">How it works</a><a href="search.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">Search items</a><a href="admin.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">For transit teams</a></nav>
+            <div class="flex items-center gap-3"><div id="auth-slot" class="flex items-center gap-3 text-sm text-slate-600"></div>
+                <a href="report.html" class="px-4 py-2 bg-transit-600 hover:bg-transit-700 text-white rounded-xl text-sm font-semibold shadow-sm">Report an item</a></div>
+        </div>
+    </header>
+    <nav class="md:hidden flex gap-1 px-3 py-2 bg-white border-b border-slate-200 overflow-x-auto"><a href="index.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">How it works</a><a href="search.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">Search items</a><a href="admin.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">For transit teams</a></nav>
+
+    <main class="flex-grow">
+<div class="max-w-md mx-auto px-4 py-12">
+<div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="auth-title" class="text-xl font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-user-shield text-transit-600"></i> Sign in</h3>
+                </div>
+            <div class="grid grid-cols-2 gap-2 mb-4">
+                <button type="button" id="auth-tab-user" onclick="setPortal('user')" class="px-3 py-2 rounded-xl text-sm font-semibold">Passenger</button>
+                <button type="button" id="auth-tab-admin" onclick="setPortal('admin')" class="px-3 py-2 rounded-xl text-sm font-semibold">Transit staff</button>
+            </div>
+            <div id="auth-error" class="hidden bg-red-50 border border-red-200 text-red-800 rounded-lg p-3 text-xs mb-3"></div>
+            <form onsubmit="submitAuth(event)" class="space-y-3">
+                <div id="auth-name-wrap" class="hidden"><label class="block text-xs font-medium text-slate-700 mb-1">Full name *</label>
+                    <input id="auth-name" type="text" autocomplete="name" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-transit-500"></div>
+                <div><label class="block text-xs font-medium text-slate-700 mb-1">Email *</label>
+                    <input id="auth-email" type="email" required autocomplete="email" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-transit-500"></div>
+                <div id="auth-phone-wrap" class="hidden"><label class="block text-xs font-medium text-slate-700 mb-1">Phone</label>
+                    <input id="auth-phone" type="tel" autocomplete="tel" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-transit-500"></div>
+                <div><label class="block text-xs font-medium text-slate-700 mb-1">Password *</label>
+                    <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-transit-500"></div>
+                <button id="auth-submit" type="submit" class="w-full px-4 py-2.5 bg-transit-600 hover:bg-transit-700 text-white rounded-xl text-sm font-semibold shadow-sm">Sign in</button>
+            </form>
+            <div id="auth-switch" class="text-center text-xs text-slate-600 mt-3">New here? <button type="button" onclick="toggleRegister()" class="text-transit-600 font-semibold hover:underline">Create a passenger account</button></div>
+            <div class="mt-4 p-3 bg-slate-50 rounded-lg text-[11px] text-slate-600">Demo accounts: <button type="button" class="text-transit-600 font-semibold hover:underline" onclick="demoLogin('user')">passenger</button> · <button type="button" class="text-transit-600 font-semibold hover:underline" onclick="demoLogin('admin')">staff</button></div>
+        </div>
+</div></div>
+
+    </main>
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-6">
+                <span class="font-bold text-slate-800">TransitFind AI</span>
+                <span>Privacy Policy</span>
+                <span>Accessibility</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span>Contact Us</span>
+                <a href="mailto:support@transitfind.ai" class="text-transit-600 font-medium hover:underline"><i class="fa-regular fa-envelope"></i> support@transitfind.ai</a>
+            </div>
+        </div>
+    </footer>
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Optional: enables the ResNet50 image recogniser (large download).
+# Without it, photo matching still works using a simpler colour-layout comparison.
+torch>=2.6.0
+torchvision

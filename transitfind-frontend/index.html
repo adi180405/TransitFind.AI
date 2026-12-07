@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost and Found - TransitFind AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tw-config.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="home" class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2.5 font-extrabold text-lg text-slate-900"><span class="w-9 h-9 rounded-xl bg-transit-600 text-white flex items-center justify-center"><i class="fa-solid fa-route"></i></span> TransitFind <span class="text-transit-600">AI</span></a>
+            <nav class="hidden md:flex items-center gap-1"><a href="index.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all bg-slate-100 text-slate-900">How it works</a><a href="search.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">Search items</a><a href="admin.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">For transit teams</a></nav>
+            <div class="flex items-center gap-3"><div id="auth-slot" class="flex items-center gap-3 text-sm text-slate-600"></div>
+                <a href="report.html" class="px-4 py-2 bg-transit-600 hover:bg-transit-700 text-white rounded-xl text-sm font-semibold shadow-sm">Report an item</a></div>
+        </div>
+    </header>
+    <nav class="md:hidden flex gap-1 px-3 py-2 bg-white border-b border-slate-200 overflow-x-auto"><a href="index.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-900">How it works</a><a href="search.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">Search items</a><a href="admin.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">For transit teams</a></nav>
+
+    <main class="flex-grow">
+
+            <!-- Hero Banner -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                            Lost something on your journey?
+                        </h1>
+                        <p class="text-lg text-slate-600 max-w-xl">
+                            AI helps reunite lost belongings with the people who need them through automated visual recognition and route matching.
+                        </p>
+                        
+                        <!-- Action Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-transit-50/80 border border-transit-100 p-5 rounded-2xl flex flex-col justify-between hover:shadow-md transition-all">
+                                <div>
+                                    <div class="w-10 h-10 rounded-xl bg-transit-100 flex items-center justify-center text-transit-600 mb-3">
+                                        <i class="fa-solid fa-bag-shopping text-lg"></i>
+                                    </div>
+                                    <h3 class="font-bold text-slate-900 text-base mb-1">I lost something</h3>
+                                    <p class="text-xs text-slate-600 mb-4">Report a lost item or missing person and find your belongings.</p>
+                                </div>
+                                <button onclick="go('report','Lost')" class="w-full bg-transit-600 hover:bg-transit-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
+                                    <span>Find my item</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                                </button>
+                            </div>
+
+                            <div class="bg-emerald-50/60 border border-emerald-100 p-5 rounded-2xl flex flex-col justify-between hover:shadow-md transition-all">
+                                <div>
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700 mb-3">
+                                        <i class="fa-solid fa-hand-holding-heart text-lg"></i>
+                                    </div>
+                                    <h3 class="font-bold text-slate-900 text-base mb-1">I found something</h3>
+                                    <p class="text-xs text-slate-600 mb-4">Hand in an item or a person you found on public transport.</p>
+                                </div>
+                                <button onclick="go('report','Found')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
+                                    <span>Report found item</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Search Bar -->
+                        <div class="pt-2">
+                            <div class="relative flex items-center">
+                                <span class="absolute left-4 text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                <input type="text" id="home-search-input" placeholder="Describe your item, route or station..." class="w-full pl-11 pr-32 py-3.5 bg-white border border-slate-300 rounded-2xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-transit-500">
+                                <button onclick="executeQuickSearch()" class="absolute right-2 bg-transit-600 hover:bg-transit-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all">
+                                    Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hero Banner Image -->
+                    <div class="lg:col-span-5">
+                        <div class="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200 h-80 sm:h-96">
+                            <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80" alt="Lost and Found Transit Box" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-6">
+                                <div class="text-white">
+                                    <span class="bg-transit-600 text-xs px-2.5 py-1 rounded-full font-semibold">Active Transit Hub</span>
+                                    <h4 class="font-bold text-lg mt-1">Verified lost &amp; found board</h4>
+                                    <p class="text-xs text-slate-200"><span id="hero-count">Loading…</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Highlights -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-16 pt-8 border-t border-slate-200">
+                    <div class="flex items-start gap-4 p-4">
+                        <div class="w-12 h-12 rounded-2xl bg-transit-100 text-transit-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-camera text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 mb-1">Image-based matching</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">AI compares visual features to find similar items, even with vague descriptions.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 p-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-location-dot text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 mb-1">Route & time context</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Uses your route, station, date and time to improve match accuracy.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 p-4">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-shield-check text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 mb-1">Verified handovers</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Secure process to confirm ownership and ensure safe return.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Potential Matches -->
+                <div class="mb-12">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold text-slate-900">Recently verified items</h3>
+                        <button onclick="go('search')" class="text-transit-600 hover:text-transit-700 font-semibold text-sm flex items-center gap-1">
+                            View all <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="home-matches-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Safety Alert Banner -->
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3 text-amber-900 text-sm">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg shrink-0"></i>
+                    <div><span class="font-semibold">Missing person or immediate danger?</span> Call 112 or contact station security immediately.</div>
+                </div>
+            </div>
+        
+    </main>
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-6">
+                <span class="font-bold text-slate-800">TransitFind AI</span>
+                <span>Privacy Policy</span>
+                <span>Accessibility</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span>Contact Us</span>
+                <a href="mailto:support@transitfind.ai" class="text-transit-600 font-medium hover:underline"><i class="fa-regular fa-envelope"></i> support@transitfind.ai</a>
+            </div>
+        </div>
+    </footer>
+    <script src="js/app.js"></script>
+</body>
+</html>

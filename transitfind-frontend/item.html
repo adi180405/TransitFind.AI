@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item details - TransitFind AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tw-config.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="item" class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+<!-- Claim Modal / Secure Claim Dialog -->
+    <div id="claim-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-transit-600"></i> Start Secure Claim
+                </h3>
+                <button onclick="closeClaimModal()" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">To ensure safe return, please verify ownership of <span id="claim-item-name" class="font-semibold text-slate-900">Black Backpack</span> (Ref: <span id="claim-item-ref">#TF-1042</span>).</p>
+            <form onsubmit="submitClaim(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Your Full Name *</label>
+                    <input type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-transit-500" id="claim-name" placeholder="Rahul Sharma">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Phone Number (SMS Verification) *</label>
+                    <input type="tel" id="claim-phone" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-transit-500" placeholder="+91 98765 43210">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Unique Identifying Detail (e.g., contents, keyring) *</label>
+                    <textarea id="claim-detail" required rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-transit-500" placeholder="Contains a red keychain and a silver laptop charger..."></textarea>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+                    <span>False claims violate transit safety policies and may lead to verification holds.</span>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeClaimModal()" class="flex-1 px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-transit-600 text-white rounded-lg text-sm font-medium hover:bg-transit-700 shadow-sm" id="claim-submit">Submit Claim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+        <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2.5 font-extrabold text-lg text-slate-900"><span class="w-9 h-9 rounded-xl bg-transit-600 text-white flex items-center justify-center"><i class="fa-solid fa-route"></i></span> TransitFind <span class="text-transit-600">AI</span></a>
+            <nav class="hidden md:flex items-center gap-1"><a href="index.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">How it works</a><a href="search.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">Search items</a><a href="admin.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">For transit teams</a></nav>
+            <div class="flex items-center gap-3"><div id="auth-slot" class="flex items-center gap-3 text-sm text-slate-600"></div>
+                <a href="report.html" class="px-4 py-2 bg-transit-600 hover:bg-transit-700 text-white rounded-xl text-sm font-semibold shadow-sm">Report an item</a></div>
+        </div>
+    </header>
+    <nav class="md:hidden flex gap-1 px-3 py-2 bg-white border-b border-slate-200 overflow-x-auto"><a href="index.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">How it works</a><a href="search.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">Search items</a><a href="admin.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">For transit teams</a></nav>
+
+    <main class="flex-grow">
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <!-- Back Button -->
+                <button onclick="go('search')" class="text-slate-600 hover:text-slate-900 text-sm font-semibold flex items-center gap-2 mb-6">
+                    <i class="fa-solid fa-arrow-left"></i> Potential match details
+                </button>
+                <p class="text-xs text-slate-500 mb-6 -mt-4">This item looks similar to your report. Review the details and confirm if it's yours.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Left Column: Image & Location -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                            <div class="relative rounded-xl overflow-hidden h-72 mb-4 bg-slate-100">
+                                <img id="detail-main-img" src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80" alt="Item preview" class="w-full h-full object-cover">
+                            </div>
+                            
+                        </div>
+
+                        <!-- Location Context Box -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-map-location-dot text-transit-600"></i> Location context
+                                </h4>
+                                <a id="detail-map" href="#" target="_blank" rel="noopener" class="text-xs text-transit-600 font-semibold hover:underline">View on map</a>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+                                <div id="detail-station" class="font-bold text-slate-900"></div>
+                                <div id="detail-sub" class="text-slate-500"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle Column: Attributes & Claim -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h2 id="detail-title" class="text-2xl font-extrabold text-slate-900">Black Backpack</h2>
+                                    <span id="detail-match" class="inline-block mt-2 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs px-3 py-1 rounded-full font-bold"></span>
+                                </div>
+                            </div>
+
+                            <!-- Attributes List -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-slate-100 text-xs">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-box"></i></div>
+                                    <div>
+                                        <div class="text-slate-400">Category</div>
+                                        <div id="detail-category" class="font-semibold text-slate-900">Backpack</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-palette"></i></div>
+                                    <div>
+                                        <div class="text-slate-400">Color</div>
+                                        <div id="detail-color" class="font-semibold text-slate-900">Black</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-tag"></i></div>
+                                    <div>
+                                        <div class="text-slate-400">Brand</div>
+                                        <div id="detail-brand" class="font-semibold text-slate-900"></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-regular fa-clock"></i></div>
+                                    <div>
+                                        <div class="text-slate-400">Date & time</div>
+                                        <div id="detail-datetime" class="font-semibold text-slate-900"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 space-y-1">
+                                <div class="text-xs font-bold text-slate-900">Additional details</div>
+                                <p id="detail-notes" class="text-xs text-slate-600"></p>
+                            </div>
+                        </div>
+
+                        <!-- Match Proof Box -->
+                        <div class="bg-transit-50 border border-transit-100 rounded-2xl p-6">
+                            <div class="flex flex-col sm:flex-row items-center gap-6">
+                                <div class="relative w-24 h-24 flex items-center justify-center rounded-full bg-white shadow-sm border-4 border-transit-500">
+                                    <span id="detail-ring" class="text-2xl font-extrabold text-transit-700"></span>
+                                </div>
+                                <div class="space-y-2 flex-grow text-center sm:text-left">
+                                    <h4 id="detail-headline" class="font-bold text-slate-900 text-base"></h4>
+                                    <p id="detail-sub2" class="text-xs text-slate-600"></p>
+                                    <div class="text-[11px] text-slate-500"><i class="fa-solid fa-circle-info text-transit-600"></i> Similarity score is an AI estimate, not a guarantee of a match.</div>
+                                </div>
+                            </div>
+
+                            <div id="detail-checks" class="mt-6 pt-4 border-t border-transit-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700"></div>
+
+                            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                                <button id="detail-claim-btn" onclick="openClaimModal()" class="flex-1 bg-transit-600 hover:bg-transit-700 text-white font-semibold py-3 px-6 rounded-xl text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-shield-halved"></i> Start secure claim
+                                </button>
+                                <button onclick="go('search')" class="px-6 py-3 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold rounded-xl text-sm transition-all">
+                                    Not a match
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] text-slate-400 flex items-center gap-2 justify-center">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Do not share sensitive information publicly. Verify ownership before handover.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+    </main>
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-6">
+                <span class="font-bold text-slate-800">TransitFind AI</span>
+                <span>Privacy Policy</span>
+                <span>Accessibility</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span>Contact Us</span>
+                <a href="mailto:support@transitfind.ai" class="text-transit-600 font-medium hover:underline"><i class="fa-regular fa-envelope"></i> support@transitfind.ai</a>
+            </div>
+        </div>
+    </footer>
+    <script src="js/app.js"></script>
+</body>
+</html>

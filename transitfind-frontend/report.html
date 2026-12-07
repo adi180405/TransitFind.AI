@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report an item - TransitFind AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tw-config.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="report" class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2.5 font-extrabold text-lg text-slate-900"><span class="w-9 h-9 rounded-xl bg-transit-600 text-white flex items-center justify-center"><i class="fa-solid fa-route"></i></span> TransitFind <span class="text-transit-600">AI</span></a>
+            <nav class="hidden md:flex items-center gap-1"><a href="index.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">How it works</a><a href="search.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">Search items</a><a href="admin.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">For transit teams</a></nav>
+            <div class="flex items-center gap-3"><div id="auth-slot" class="flex items-center gap-3 text-sm text-slate-600"></div>
+                <a href="report.html" class="px-4 py-2 bg-transit-600 hover:bg-transit-700 text-white rounded-xl text-sm font-semibold shadow-sm">Report an item</a></div>
+        </div>
+    </header>
+    <nav class="md:hidden flex gap-1 px-3 py-2 bg-white border-b border-slate-200 overflow-x-auto"><a href="index.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">How it works</a><a href="search.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">Search items</a><a href="admin.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">For transit teams</a></nav>
+
+    <main class="flex-grow">
+
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-extrabold text-slate-900">Report an item</h1>
+                    <p class="text-sm text-slate-600 mt-1">Help us get it back to you. Provide the details below to report a lost or found item.</p>
+                </div>
+
+                <!-- Step Progress Bar -->
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div id="step-indicator-1" class="flex items-center gap-3 p-3 rounded-2xl bg-transit-600 text-white shadow-sm transition-all">
+                        <div class="w-8 h-8 rounded-full bg-white text-transit-700 font-bold flex items-center justify-center text-sm">1</div>
+                        <div>
+                            <div class="text-xs uppercase tracking-wider font-semibold opacity-80">Step 1</div>
+                            <div class="text-sm font-bold">Item details</div>
+                        </div>
+                    </div>
+                    <div id="step-indicator-2" class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 transition-all">
+                        <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center text-sm">2</div>
+                        <div>
+                            <div class="text-xs uppercase tracking-wider font-semibold text-slate-400">Step 2</div>
+                            <div class="text-sm font-bold">Journey details</div>
+                        </div>
+                    </div>
+                    <div id="step-indicator-3" class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 transition-all">
+                        <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center text-sm">3</div>
+                        <div>
+                            <div class="text-xs uppercase tracking-wider font-semibold text-slate-400">Step 3</div>
+                            <div class="text-sm font-bold">Contact & review</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Container -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                        <form id="report-form" onsubmit="handleReportSubmit(event)">
+                            
+                            <!-- STEP 1 FORM -->
+                            <div id="report-step-1" class="space-y-5">
+                                <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Item details</h3>
+                                
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Report type *</label>
+                                    <div class="flex gap-4">
+                                        <label class="flex-1 border border-slate-300 rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer hover:bg-slate-50 has-[:checked]:border-transit-600 has-[:checked]:bg-transit-50">
+                                            <input type="radio" name="reportType" value="Lost" checked class="text-transit-600 focus:ring-transit-500">
+                                            <span class="text-sm font-semibold text-slate-800">Lost</span>
+                                        </label>
+                                        <label class="flex-1 border border-slate-300 rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer hover:bg-slate-50 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                            <input type="radio" name="reportType" value="Found" class="text-emerald-600 focus:ring-emerald-500">
+                                            <span class="text-sm font-semibold text-slate-800">Found</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+                                        <select required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-transit-500">
+                                            <option value="">Select category</option>
+                                            <option value="Bags">Bags & Luggage</option>
+                                            <option value="Electronics">Electronics & Phones</option>
+                                            <option value="Accessories">Accessories</option>
+                                            <option value="Bottles">Bottles & Drinkware</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Item name *</label>
+                                        <input type="text" required placeholder="e.g. Black backpack" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-transit-500">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Color</label>
+                                        <select class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-transit-500">
+                                            <option value="">Select color</option>
+                                            <option value="Black">Black</option>
+                                            <option value="Silver">Silver</option>
+                                            <option value="Blue">Blue</option>
+                                            <option value="Red">Red</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Brand <span class="text-slate-400 font-normal">(optional)</span></label>
+                                        <input type="text" placeholder="e.g. Nike, Dell, etc." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-transit-500">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Distinctive details <span class="text-slate-400 font-normal">(optional)</span></label>
+                                    <textarea rows="2" placeholder="e.g. Red zipper, sticker, scratches..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-transit-500"></textarea>
+                                </div>
+
+                                <!-- Photo Upload Dropzone -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Upload photo <span id="photo-req" class="text-slate-500 font-normal">(optional)</span></label>
+                                    <div class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-transit-500 bg-slate-50 transition-all cursor-pointer">
+                                        <div class="w-12 h-12 rounded-2xl bg-transit-100 text-transit-600 flex items-center justify-center mx-auto mb-2">
+                                            <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+                                        </div>
+                                        <p class="text-xs font-semibold text-slate-800">Drag & drop images here or click to browse</p>
+                                        <p class="text-[11px] text-slate-500 mt-1">JPG or PNG, up to 5 MB</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-2 text-[11px] text-slate-500">
+                                        <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                                        <span>Your photos are private and secure.</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-end pt-4">
+                                    <button type="button" onclick="nextReportStep(2)" class="bg-transit-600 hover:bg-transit-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+                                        <span>Continue</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- STEP 2 FORM -->
+                            <div id="report-step-2" class="space-y-5 hidden">
+                                <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Journey details</h3>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Transport Mode *</label>
+                                        <select class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none">
+                                            <option value="Suburban">Suburban Rail</option>
+                                            <option value="Metro">Metro Line</option>
+                                            <option value="Bus">City Bus</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Station / Location *</label>
+                                        <select class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none">
+                                            <option value="CSMT Bus Stand">CSMT Bus Stand</option>
+                                            <option value="Pune Station">Pune Station</option>
+                                            <option value="Dadar Station">Dadar Station</option>
+                                            <option value="Andheri Station">Andheri Station</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Date lost/found *</label>
+                                        <input type="date" value="2026-10-12" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Approximate Time *</label>
+                                        <input type="time" value="10:24" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Route / Train Number <span class="text-slate-400 font-normal">(optional)</span></label>
+                                    <input type="text" placeholder="e.g. Fast Local #95210" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none">
+                                </div>
+
+                                <div class="flex justify-between pt-4">
+                                    <button type="button" onclick="nextReportStep(1)" class="px-6 py-2.5 border border-slate-300 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-50">Back</button>
+                                    <button type="button" onclick="nextReportStep(3)" class="bg-transit-600 hover:bg-transit-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+                                        <span>Continue</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- STEP 3 FORM -->
+                            <div id="report-step-3" class="space-y-5 hidden">
+                                <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Contact & review</h3>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                                        <input type="text" value="Rahul Sharma" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                                        <input type="tel" value="+91 98765 43210" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                                    <input type="email" value="rahul.sharma@example.com" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none">
+                                </div>
+
+                                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-xs space-y-2">
+                                    <div class="font-bold text-slate-900">Summary of Submission:</div>
+                                    <div id="report-summary" class="text-slate-600"></div>
+                                    <div class="text-emerald-700 font-medium"><i class="fa-solid fa-check"></i> AI Match engine enabled for automated scanning.</div>
+                                </div>
+
+                                <div class="flex justify-between pt-4">
+                                    <button type="button" onclick="nextReportStep(2)" class="px-6 py-2.5 border border-slate-300 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-50">Back</button>
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+                                        <span>Submit Report</span> <i class="fa-solid fa-check text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Tips Sidebar -->
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                            <h4 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i> Tips for a better match
+                            </h4>
+                            <ul class="space-y-3 text-xs text-slate-600">
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                                    <span>Upload clear, well-lit photos (from multiple angles if possible).</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                                    <span>Include distinctive details (e.g. tags, stickers, scratches).</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                                    <span>Provide accurate route, station and date/time.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                                    <span class="font-semibold text-slate-900">The more details you add, the higher the match accuracy.</span>
+                                </li>
+                            </ul>
+                            <div class="mt-6 pt-4 border-t border-slate-100">
+                                <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80" alt="Backpack Example" class="w-full h-32 object-cover rounded-xl mb-2">
+                                <div class="text-[11px] text-slate-500"><span class="font-bold text-slate-800">Example:</span> Clear image + details = better results</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+    </main>
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-6">
+                <span class="font-bold text-slate-800">TransitFind AI</span>
+                <span>Privacy Policy</span>
+                <span>Accessibility</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span>Contact Us</span>
+                <a href="mailto:support@transitfind.ai" class="text-transit-600 font-medium hover:underline"><i class="fa-regular fa-envelope"></i> support@transitfind.ai</a>
+            </div>
+        </div>
+    </footer>
+    <script src="js/app.js"></script>
+</body>
+</html>

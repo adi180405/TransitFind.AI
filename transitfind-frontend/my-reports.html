@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My reports - TransitFind AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tw-config.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="mine" class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2.5 font-extrabold text-lg text-slate-900"><span class="w-9 h-9 rounded-xl bg-transit-600 text-white flex items-center justify-center"><i class="fa-solid fa-route"></i></span> TransitFind <span class="text-transit-600">AI</span></a>
+            <nav class="hidden md:flex items-center gap-1"><a href="index.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">How it works</a><a href="search.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">Search items</a><a href="admin.html" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-50">For transit teams</a></nav>
+            <div class="flex items-center gap-3"><div id="auth-slot" class="flex items-center gap-3 text-sm text-slate-600"></div>
+                <a href="report.html" class="px-4 py-2 bg-transit-600 hover:bg-transit-700 text-white rounded-xl text-sm font-semibold shadow-sm">Report an item</a></div>
+        </div>
+    </header>
+    <nav class="md:hidden flex gap-1 px-3 py-2 bg-white border-b border-slate-200 overflow-x-auto"><a href="index.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">How it works</a><a href="search.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">Search items</a><a href="admin.html" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">For transit teams</a></nav>
+
+    <main class="flex-grow">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div><h1 class="text-3xl font-extrabold text-slate-900">My reports</h1><p class="text-sm text-slate-600 mt-1">Everything reported with <span id="mine-email" class="font-semibold"></span>, and where each one stands.</p></div>
+        <a href="report.html" class="px-4 py-2 bg-transit-600 hover:bg-transit-700 text-white rounded-xl text-sm font-semibold shadow-sm self-start">Report an item</a>
+    </div>
+    <div id="mine-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"><div class="col-span-full text-sm text-slate-500">Loading…</div></div>
+</div>
+    </main>
+    <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-6">
+                <span class="font-bold text-slate-800">TransitFind AI</span>
+                <span>Privacy Policy</span>
+                <span>Accessibility</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span>Contact Us</span>
+                <a href="mailto:support@transitfind.ai" class="text-transit-600 font-medium hover:underline"><i class="fa-regular fa-envelope"></i> support@transitfind.ai</a>
+            </div>
+        </div>
+    </footer>
+    <script src="js/app.js"></script>
+</body>
+</html>
